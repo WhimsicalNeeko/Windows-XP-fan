@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>XP Enhancer 2004™ — Video & Pic Boostinator</title>
+  <style>
+    :root{
+      --xp-blue:#0b46a6;
+      --xp-blue2:#2a74ff;
+      --xp-green:#2bb34a;
+      --xp-silver:#d6d6d6;
+      --xp-gray:#efefef;
+      --xp-border:#6b6b6b;
+      --xp-shadow: rgba(0,0,0,.25);
+      --text:#111;
+      --win-font: Tahoma, "MS Sans Serif", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:var(--win-font);
+      color:var(--text);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,.75) 0 18%, transparent 19% 100%),
+        radial-gradient(circle at 65% 30%, rgba(255,255,255,.55) 0 14%, transparent 15% 100%),
+        linear-gradient(180deg, #6bb6ff 0%, #bfe6ff 35%, #73d37a 35%, #73d37a 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* faux XP taskbar */
+    .taskbar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      height:44px;
+      background: linear-gradient(180deg, #1c57c8, #0b3f9a);
+      border-top:1px solid rgba(255,255,255,.35);
+      box-shadow: 0 -6px 18px var(--xp-shadow);
+      display:flex;
+      align-items:center;
+      padding:0 10px;
+      z-index:999;
+      gap:10px;
+    }
+    .start{
+      height:34px;
+      padding:0 14px 0 10px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,.35);
+      background: linear-gradient(180deg, #4ee074, #1aa63c);
+      color:white;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.15);
+      user-select:none;
+    }
+    .start .orb{
+      width:18px;height:18px;border-radius:50%;
+      background: radial-gradient(circle at 35% 35%, #fff 0 20%, #aaffc3 21% 55%, #00a03b 56% 100%);
+      border:1px solid rgba(0,0,0,.25);
+    }
+    .tray{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#e9f2ff;
+      font-size:12px;
+      opacity:.95;
+    }
+    .tray .pill{
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(0,0,0,.25);
+      padding:4px 8px;
+      border-radius:8px;
+    }
+
+    /* desktop area */
+    .desktop{
+      padding:22px 18px 74px; /* room for taskbar */
+      max-width:1120px;
+      margin:0 auto;
+      position:relative;
+    }
+
+    /* dolphins floating */
+    .dolphin{
+      position:absolute;
+      font-size:48px;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.25));
+      opacity:.9;
+      animation: floaty 5.5s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .dolphin.one{ top:12px; left:22px; transform:rotate(-10deg); animation-delay:.2s; }
+    .dolphin.two{ top:72px; right:34px; transform:rotate(12deg); animation-delay:1.1s; }
+    .dolphin.three{ top:260px; left:55%; transform:translateX(-50%) rotate(-6deg); animation-delay:2.3s; }
+
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) rotate(var(--r,0deg)); }
+      50%{ transform: translateY(-10px) rotate(var(--r,0deg)); }
+    }
+
+    /* XP window */
+    .window{
+      border-radius:10px 10px 6px 6px;
+      border:1px solid rgba(0,0,0,.35);
+      box-shadow: 0 16px 34px var(--xp-shadow);
+      overflow:hidden;
+      background:var(--xp-gray);
+    }
+    .titlebar{
+      height:34px;
+      background: linear-gradient(180deg, #3c88ff, #1f5fd6);
+      display:flex;
+      align-items:center;
+      padding:0 10px;
+      color:white;
+      font-weight:700;
+      text-shadow: 0 1px 0 rgba(0,0,0,.25);
+    }
+    .titlebar .icon{
+      width:18px;height:18px;border-radius:4px;
+      margin-right:8px;
+      background: linear-gradient(180deg, #ffe06a, #ffb200);
+      border:1px solid rgba(0,0,0,.25);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    .titlebar .controls{
+      margin-left:auto;
+      display:flex;
+      gap:6px;
+    }
+    .btn{
+      width:22px;height:18px;
+      border-radius:3px;
+      border:1px solid rgba(0,0,0,.35);
+      background: linear-gradient(180deg, #f7f7f7, #d9d9d9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+      position:relative;
+    }
+    .btn.close{ background: linear-gradient(180deg, #ff6b6b, #d93131); }
+    .btn:after{
+      content:"";
+      position:absolute; inset:0;
+      display:block;
+      margin:auto;
+      width:10px; height:10px;
+      opacity:.8;
+    }
+    .btn.min:after{ border-bottom:2px solid rgba(0,0,0,.7); transform:translateY(2px); width:12px; }
+    .btn.max:after{ border:2px solid rgba(0,0,0,.7); }
+    .btn.close:after{
+      width:12px;height:12px;
+      background:
+        linear-gradient(45deg, transparent 46%, #fff 47% 53%, transparent 54%),
+        linear-gradient(-45deg, transparent 46%, #fff 47% 53%, transparent 54%);
+      opacity:.95;
+    }
+
+    .menubar{
+      background:linear-gradient(180deg,#ffffff,#f0f0f0);
+      border-bottom:1px solid rgba(0,0,0,.2);
+      padding:6px 10px;
+      font-size:13px;
+      display:flex;
+      gap:14px;
+    }
+    .menubar span{
+      padding:2px 6px;
+      border-radius:4px;
+    }
+    .menubar span:hover{
+      background: rgba(0,0,0,.08);
+      cursor:default;
+    }
+
+    .content{
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+
+    .panel{
+      border:1px solid rgba(0,0,0,.25);
+      border-radius:8px;
+      background: linear-gradient(180deg, #fff, #f4f4f4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+      padding:12px;
+    }
+
+    .hero{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+    }
+    .badge{
+      min-width:64px;
+      height:64px;
+      border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, #fff 0 16%, transparent 17% 100%),
+        linear-gradient(180deg, #d9f5ff, #8bd0ff);
+      border:1px solid rgba(0,0,0,.25);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+      display:grid;
+      place-items:center;
+      font-size:30px;
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+      line-height:1.2;
+    }
+    .sub{
+      margin:6px 0 0;
+      font-size:13px;
+      color:#222;
+      opacity:.85;
+    }
+
+    .tabs{
+      margin-top:12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .tab{
+      padding:7px 10px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,.25);
+      background: linear-gradient(180deg,#ffffff,#eaeaea);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+      font-size:13px;
+      user-select:none;
+      cursor:pointer;
+    }
+    .tab.active{
+      background: linear-gradient(180deg,#fff8d8,#ffe48e);
+      border-color: rgba(0,0,0,.35);
+      font-weight:700;
+    }
+
+    .formgrid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .field label{
+      font-size:12px;
+      opacity:.85;
+      display:block;
+      margin-bottom:4px;
+    }
+    .field input[type="range"]{ width:100%; }
+    .field select, .field input[type="text"]{
+      width:100%;
+      border:1px solid rgba(0,0,0,.25);
+      border-radius:6px;
+      padding:7px 8px;
+      font-family:var(--win-font);
+      background:white;
+    }
+
+    .actions{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .xpbtn{
+      border:1px solid rgba(0,0,0,.35);
+      border-radius:8px;
+      padding:9px 12px;
+      background: linear-gradient(180deg,#ffffff,#dedede);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 2px 0 rgba(0,0,0,.12);
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+      user-select:none;
+    }
+    .xpbtn.primary{
+      background: linear-gradient(180deg,#d7f2ff,#8ccfff);
+      border-color: rgba(0,0,0,.28);
+    }
+    .xpbtn.meme{
+      background: linear-gradient(180deg,#fff3c6,#ffd86a);
+    }
+    .xpbtn:active{ transform: translateY(1px); }
+
+    .status{
+      margin-left:auto;
+      font-size:12px;
+      opacity:.85;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .led{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 35% 35%, #fff 0 22%, #b2ffb2 23% 55%, #12a812 56% 100%);
+      border:1px solid rgba(0,0,0,.25);
+    }
+
+    /* meme gallery */
+    .gallery{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .tile{
+      border:1px solid rgba(0,0,0,.25);
+      border-radius:10px;
+      overflow:hidden;
+      background:white;
+      box-shadow: 0 6px 14px rgba(0,0,0,.12);
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+    }
+    .tile .top{
+      height:74px;
+      background:
+        repeating-linear-gradient(45deg, rgba(0,0,0,.06) 0 8px, transparent 8px 16px),
+        linear-gradient(180deg,#eaf6ff,#b6ddff);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:34px;
+    }
+    .tile .cap{
+      padding:8px 10px;
+      font-size:12px;
+      background:linear-gradient(180deg,#fff,#f5f5f5);
+      border-top:1px solid rgba(0,0,0,.08);
+    }
+    .tile:hover{ transform: translateY(-1px); }
+
+    /* right side: preview + “upload” mock */
+    .dropzone{
+      border:2px dashed rgba(0,0,0,.25);
+      border-radius:12px;
+      padding:14px;
+      background: linear-gradient(180deg, #ffffff, #f6f6f6);
+      text-align:center;
+    }
+    .dropzone .big{
+      font-size:34px;
+    }
+    .dropzone p{
+      margin:8px 0 0;
+      font-size:12px;
+      opacity:.85;
+      line-height:1.35;
+    }
+    .preview{
+      margin-top:12px;
+      border:1px solid rgba(0,0,0,.25);
+      border-radius:12px;
+      overflow:hidden;
+      background: #0e2d66;
+      position:relative;
+      min-height:210px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .preview .scanline{
+      position:absolute; left:0; right:0;
+      height:42px;
+      background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0));
+      mix-blend-mode:screen;
+      animation: scan 2.4s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes scan{
+      0%{ top:-42px; }
+      100%{ top: 240px; }
+    }
+    .preview .label{
+      position:absolute; bottom:10px; left:10px; right:10px;
+      background: rgba(255,255,255,.9);
+      border:1px solid rgba(0,0,0,.25);
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .preview .label span{ opacity:.9; }
+
+    /* AI helper dog */
+    .helper{
+      position:fixed;
+      right:18px;
+      bottom:62px; /* above taskbar */
+      width:260px;
+      z-index:1000;
+      pointer-events:none; /* bubble clickable via button inside */
+    }
+    .bubble{
+      pointer-events:auto;
+      background: linear-gradient(180deg, #fffffb, #fff2c8);
+      border:1px solid rgba(0,0,0,.3);
+      border-radius:14px;
+      padding:10px 12px;
+      box-shadow: 0 10px 22px rgba(0,0,0,.2);
+      position:relative;
+      font-size:13px;
+      line-height:1.25;
+    }
+    .bubble:after{
+      content:"";
+      position:absolute;
+      right:42px; bottom:-10px;
+      width:18px; height:18px;
+      background: linear-gradient(180deg, #fff2c8, #fff2c8);
+      transform: rotate(45deg);
+      border-right:1px solid rgba(0,0,0,.3);
+      border-bottom:1px solid rgba(0,0,0,.3);
+    }
+    .bubble .row{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .bubble .mini{
+      font-size:11px;
+      opacity:.75;
+      margin-top:6px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .bubble button{
+      pointer-events:auto;
+      border:1px solid rgba(0,0,0,.25);
+      background: linear-gradient(180deg,#ffffff,#e6e6e6);
+      border-radius:8px;
+      padding:6px 8px;
+      font-weight:700;
+      font-family:var(--win-font);
+      cursor:pointer;
+      font-size:12px;
+    }
+
+    .dog{
+      margin-top:10px;
+      width:180px;
+      height:140px;
+      margin-left:auto;
+      pointer-events:none;
+      position:relative;
+      filter: drop-shadow(0 12px 16px rgba(0,0,0,.22));
+      animation: bob 2.8s ease-in-out infinite;
+    }
+    @keyframes bob{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-6px); }
+    }
+
+    /* “original” helper dog drawing using pure CSS */
+    .dog .head{
+      position:absolute;
+      left:64px; top:26px;
+      width:86px; height:72px;
+      background: linear-gradient(180deg,#f3d3a1,#e3b87c);
+      border:1px solid rgba(0,0,0,.25);
+      border-radius: 46px 46px 42px 42px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    .dog .snout{
+      position:absolute;
+      left:86px; top:58px;
+      width:64px; height:44px;
+      background: linear-gradient(180deg,#f7e6cf,#f0d7b5);
+      border:1px solid rgba(0,0,0,.2);
+      border-radius: 34px 34px 30px 30px;
+    }
+    .dog .nose{
+      position:absolute;
+      left:126px; top:72px;
+      width:14px; height:10px;
+      background:#1b1b1b;
+      border-radius: 50% 50% 60% 60%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    }
+    .dog .ear{
+      position:absolute;
+      width:34px;height:54px;
+      background: linear-gradient(180deg,#e1aa64,#c98b43);
+      border:1px solid rgba(0,0,0,.25);
+      border-radius: 26px 26px 26px 26px;
+      top:18px;
+      transform-origin: top center;
+      animation: earWiggle 3.2s ease-in-out infinite;
+    }
+    .dog .ear.left{ left:56px; transform: rotate(12deg); }
+    .dog .ear.right{ left:132px; transform: rotate(-10deg); animation-delay: .6s; }
+
+    @keyframes earWiggle{
+      0%,100%{ transform: rotate(var(--r, 10deg)); }
+      50%{ transform: rotate(calc(var(--r, 10deg) * -1)); }
+    }
+
+    .dog .eye{
+      position:absolute;
+      top:48px;
+      width:12px;height:12px;
+      background:#111;
+      border-radius:50%;
+      box-shadow: 0 0 0 4px rgba(255,255,255,.75);
+      animation: blink 5.5s infinite;
+    }
+    .dog .eye.left{ left:94px; }
+    .dog .eye.right{ left:124px; }
+    @keyframes blink{
+      0%,94%,100%{ transform: scaleY(1); }
+      95%,97%{ transform: scaleY(.12); }
+    }
+
+    .dog .mouth{
+      position:absolute;
+      left:110px; top:84px;
+      width:34px; height:18px;
+      border-bottom:3px solid rgba(0,0,0,.55);
+      border-radius: 0 0 40px 40px;
+      transform-origin:center;
+      animation: talk 1.2s ease-in-out infinite;
+    }
+    .dog.talking .mouth{
+      animation: talk .35s ease-in-out infinite;
+    }
+    @keyframes talk{
+      0%,100%{ transform: scaleY(.7); }
+      50%{ transform: scaleY(1.2); }
+    }
+
+    .dog .tag{
+      position:absolute;
+      left:82px; top:112px;
+      width:98px; height:20px;
+      background: linear-gradient(180deg,#d7f2ff,#8ccfff);
+      border:1px solid rgba(0,0,0,.25);
+      border-radius: 10px;
+      font-size:11px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+
+    /* footer note */
+    .foot{
+      margin-top:10px;
+      font-size:12px;
+      opacity:.8;
+    }
+
+    @media (max-width: 900px){
+      .content{ grid-template-columns: 1fr; }
+      .helper{ right:10px; width:240px; }
+      .dog{ width:170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="taskbar">
+    <div class="start"><span class="orb"></span>Start</div>
+    <div class="tray">
+      <div class="pill">🔊</div>
+      <div class="pill">📶</div>
+      <div class="pill" id="clock">00:00</div>
+    </div>
+  </div>
+
+  <div class="desktop">
+    <div class="dolphin one">🐬</div>
+    <div class="dolphin two">🐬</div>
+    <div class="dolphin three">🐬</div>
+
+    <div class="window" role="application" aria-label="XP Enhancer 2004 window">
+      <div class="titlebar">
+        <div class="icon"></div>
+        XP Enhancer 2004™ — Video & Picture Boostinator
+        <div class="controls" aria-hidden="true">
+          <div class="btn min"></div>
+          <div class="btn max"></div>
+          <div class="btn close"></div>
+        </div>
+      </div>
+
+      <div class="menubar" aria-label="menu">
+        <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Help</span>
+      </div>
+
+      <div class="content">
+        <!-- left -->
+        <div class="panel">
+          <div class="hero">
+            <div class="badge">✨</div>
+            <div>
+              <h1>Make your videos & pics go from “meh” to “legendary”</h1>
+              <div class="sub">
+                100% front-end vibes. No uploads happen — this is a UI mock with maximum 2004 energy.
+              </div>
+              <div class="tabs" id="tabs">
+                <div class="tab active" data-mode="photo">📷 Photo Enhance</div>
+                <div class="tab" data-mode="video">🎬 Video Enhance</div>
+                <div class="tab" data-mode="meme">😂 Meme Mode</div>
+                <div class="tab" data-mode="dolphin">🐬 Dolphin FX</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="formgrid" aria-label="controls">
+            <div class="field">
+              <label>Sharpness</label>
+              <input type="range" min="0" max="100" value="42" id="sharp" />
+            </div>
+            <div class="field">
+              <label>Vibrance</label>
+              <input type="range" min="0" max="100" value="58" id="vibe" />
+            </div>
+            <div class="field">
+              <label>Noise Reduction</label>
+              <input type="range" min="0" max="100" value="33" id="noise" />
+            </div>
+            <div class="field">
+              <label>“HD-ish” Upscale</label>
+              <input type="range" min="0" max="100" value="25" id="up" />
+            </div>
+            <div class="field">
+              <label>Output Profile</label>
+              <select id="profile">
+                <option>Windows XP Wallpaper Gloss</option>
+                <option>2006 MySpace Pop</option>
+                <option>Early YouTube Crunch</option>
+                <option>Camera Phone Nostalgia</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Project Name</label>
+              <input type="text" id="name" value="my_awesome_edit_final_FINAL2" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="xpbtn primary" id="btnEnhance">Enhance Now</button>
+            <button class="xpbtn" id="btnPreview">Preview</button>
+            <button class="xpbtn meme" id="btnRandomMeme">Random Meme Preset</button>
+
+            <div class="status">
+              <span class="led" aria-hidden="true"></span>
+              <span id="statusText">Ready. Waiting for maximum nostalgia.</span>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <strong>🔥 Meme Tiles (click to “apply”)</strong>
+              <span style="font-size:12px;opacity:.8;">Totally real • Definitely not fake</span>
+            </div>
+            <div class="gallery" id="gallery">
+              <div class="tile" data-preset="Dramatic Zoom + Caption">
+                <div class="top">😼</div>
+                <div class="cap"><b>CAT CEO</b> — “Approve this enhancement.”</div>
+              </div>
+              <div class="tile" data-preset="Deep-Fried Deluxe">
+                <div class="top">🔥</div>
+                <div class="cap"><b>DEEP FRY</b> — crispy pixels, extra crunch.</div>
+              </div>
+              <div class="tile" data-preset="Motivational Poster">
+                <div class="top">🖼️</div>
+                <div class="cap"><b>POSTER</b> — “TEAMWORK makes the meme work.”</div>
+              </div>
+              <div class="tile" data-preset="Dolphin Sparkle Transition">
+                <div class="top">🐬</div>
+                <div class="cap"><b>DOLPHIN FX</b> — splash, shine, nostalgia.</div>
+              </div>
+            </div>
+            <div class="foot">Tip: click the helper dog to get “AI” advice.</div>
+          </div>
+        </div>
+
+        <!-- right -->
+        <div class="panel">
+          <div class="dropzone" id="dropzone">
+            <div class="big">📁</div>
+            <strong>Drop your files here</strong>
+            <p>
+              (Pretend dropzone) — Because this is front-end only.<br/>
+              Your nostalgia is safe with us. 🫡
+            </p>
+          </div>
+
+          <div class="preview" id="preview">
+            <div class="scanline"></div>
+            <div class="label">
+              <span id="previewLeft">Preview: idle</span>
+              <span id="previewRight">Profile: Windows XP Wallpaper Gloss</span>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px;">
+            <strong>Recent Projects</strong>
+            <div style="margin-top:8px; font-size:12px; line-height:1.6;">
+              • beach_party_2005_awesome.avi<br/>
+              • cool_doggo_profilepic.png<br/>
+              • totally_not_a_rickroll.mp4<br/>
+              • dolphin_transition_pack_FINAL.zip
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Helper -->
+  <div class="helper" aria-label="AI helper">
+    <div class="bubble" id="bubble">
+      <div class="row">
+        <div><b>XP Buddy (AI)</b> 🤖🐶</div>
+        <button id="btnTalk">Talk</button>
+      </div>
+      <div id="bubbleText" style="margin-top:6px;">
+        Hi! I’m your totally legit AI helper. Want sharper videos or spicier memes?
+      </div>
+      <div class="mini">
+        <span id="mood">Mood: helpful</span>
+        <span style="opacity:.65;">v1.0 (totally real)</span>
+      </div>
+    </div>
+
+    <div class="dog" id="dog" aria-hidden="true">
+      <div class="ear left" style="--r:12deg"></div>
+      <div class="ear right" style="--r:-10deg"></div>
+      <div class="head"></div>
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="snout"></div>
+      <div class="nose"></div>
+      <div class="mouth"></div>
+      <div class="tag">AI HELPER</div>
+    </div>
+  </div>
+
+  <script>
+    // Clock (XP tray)
+    function tickClock(){
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mm = String(d.getMinutes()).padStart(2,"0");
+      document.getElementById("clock").textContent = `${hh}:${mm}`;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Tabs
+    const tabs = document.getElementById("tabs");
+    const statusText = document.getElementById("statusText");
+    const previewLeft = document.getElementById("previewLeft");
+    const previewRight = document.getElementById("previewRight");
+    const profile = document.getElementById("profile");
+
+    let mode = "photo";
+    tabs.addEventListener("click", (e) => {
+      const t = e.target.closest(".tab");
+      if(!t) return;
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      mode = t.dataset.mode;
+      statusText.textContent = `Mode set to: ${mode.toUpperCase()}.`;
+      previewLeft.textContent = `Preview: ${mode} mode`;
+      sayHelper(`Switched to ${mode} mode. Want me to recommend a preset?`);
+    });
+
+    profile.addEventListener("change", () => {
+      previewRight.textContent = `Profile: ${profile.value}`;
+      sayHelper(`Nice choice: “${profile.value}”. This will look extremely 2004.`);
+    });
+
+    // Meme tiles
+    document.getElementById("gallery").addEventListener("click", (e) => {
+      const tile = e.target.closest(".tile");
+      if(!tile) return;
+      const preset = tile.dataset.preset;
+      statusText.textContent = `Applied preset: ${preset}.`;
+      previewLeft.textContent = `Preview: ${preset}`;
+      sayHelper(`Applied “${preset}”. Your pixels are now living their best life.`);
+      sparklePreview();
+    });
+
+    // Buttons
+    document.getElementById("btnEnhance").addEventListener("click", () => {
+      const name = document.getElementById("name").value.trim() || "untitled_project";
+      statusText.textContent = "Enhancing… (front-end illusion intensifies)";
+      previewLeft.textContent = `Enhancing: ${name}`;
+      sayHelper(`Enhancing “${name}”… I’m adding 12% more wow and 88% more nostalgia.`);
+      sparklePreview();
+      fakeProgress(() => {
+        statusText.textContent = "Done! (Not really, but emotionally yes.)";
+        previewLeft.textContent = `Enhanced: ${name}`;
+        sayHelper("All set! Want to crank the vibrance to ‘MySpace Top 8’ levels?");
+      });
+    });
+
+    document.getElementById("btnPreview").addEventListener("click", () => {
+      statusText.textContent = "Preview refreshed.";
+      sparklePreview();
+      sayHelper("Preview updated! If you want cinematic vibes, try more sharpness + a little noise reduction.");
+    });
+
+    document.getElementById("btnRandomMeme").addEventListener("click", () => {
+      const presets = [
+        "Over-Compressed Early YouTube",
+        "Dramatic Zoom + Impact Text",
+        "Sparkle Dolphin Transition",
+        "Maximum Crunch (deep-fried)",
+        "Motivational Poster Energy",
+        "Nokia 3310 Camera Mode"
+      ];
+      const pick = presets[Math.floor(Math.random() * presets.length)];
+      statusText.textContent = `Random preset: ${pick}.`;
+      previewLeft.textContent = `Preview: ${pick}`;
+      sayHelper(`Random meme preset chosen: “${pick}”. Proceeding with questionable confidence.`);
+      sparklePreview();
+    });
+
+    // Fake progress
+    function fakeProgress(done){
+      const steps = ["Calibrating dolphins…", "Reticulating splines…", "Polishing pixels…", "Asking the AI nicely…", "Finalizing…"];
+      let i = 0;
+      const timer = setInterval(() => {
+        statusText.textContent = steps[i] || "Enhancing…";
+        i++;
+        if(i > steps.length){
+          clearInterval(timer);
+          done?.();
+        }
+      }, 520);
+    }
+
+    // Preview sparkle effect
+    function sparklePreview(){
+      const preview = document.getElementById("preview");
+      preview.animate(
+        [
+          { transform:"scale(1)", filter:"brightness(1)" },
+          { transform:"scale(1.01)", filter:"brightness(1.12)" },
+          { transform:"scale(1)", filter:"brightness(1)" }
+        ],
+        { duration:420, easing:"ease-out" }
+      );
+    }
+
+    // Helper dog speech
+    const bubbleText = document.getElementById("bubbleText");
+    const mood = document.getElementById("mood");
+    const dog = document.getElementById("dog");
+    const btnTalk = document.getElementById("btnTalk");
+
+    const helperLines = [
+      "Pro tip: if it looks too clean, add 3% ‘nostalgia noise’.",
+      "If you can read the caption, it’s not deep-fried enough.",
+      "Dolphin FX increases joy by 2004%. This is science.",
+      "Try: Vibrance +15, Sharpness +10, Noise Reduction +8. Chef’s kiss.",
+      "Rename your file to *_FINAL_FINAL_REALLYFINAL* for optimal performance.",
+      "I’m an AI. Which stands for: ‘Adorable Inspector’ 🐶"
+    ];
+
+    function sayHelper(text){
+      bubbleText.textContent = text;
+      dog.classList.add("talking");
+      mood.textContent = "Mood: yapping";
+      setTimeout(() => {
+        dog.classList.remove("talking");
+        mood.textContent = "Mood: helpful";
+      }, 900);
+    }
+
+    btnTalk.addEventListener("click", () => {
+      const pick = helperLines[Math.floor(Math.random() * helperLines.length)];
+      sayHelper(pick);
+    });
+
+    // Click bubble area to also talk
+    document.getElementById("bubble").addEventListener("click", (e) => {
+      if(e.target.tagName.toLowerCase() === "button") return;
+      btnTalk.click();
+    });
+
+    // Make the dropzone react (front-end only)
+    const dropzone = document.getElementById("dropzone");
+    ["dragenter","dragover"].forEach(evt =>
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.style.background = "linear-gradient(180deg, #fff8d8, #ffe48e)";
+        dropzone.style.borderColor = "rgba(0,0,0,.45)";
+        statusText.textContent = "Drop detected! (Not really, but we’re vibing.)";
+      })
+    );
+    ["dragleave","drop"].forEach(evt =>
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.style.background = "linear-gradient(180deg, #ffffff, #f6f6f6)";
+        dropzone.style.borderColor = "rgba(0,0,0,.25)";
+        if(evt === "drop"){
+          previewLeft.textContent = "Preview: file loaded (pretend)";
+          sayHelper("I have successfully pretended to load your file. Want to enhance it anyway?");
+          sparklePreview();
+        }
+      })
+    );
+
+    // Initial helper greeting after a moment
+    setTimeout(() => {
+      sayHelper("Welcome to XP Enhancer 2004™. Click meme tiles for instant questionable upgrades!");
+    }, 900);
+  </script>
+</body>
+</html>
